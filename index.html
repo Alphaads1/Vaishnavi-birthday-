@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise for Veshno</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#fff1f5,#f7dce8 55%,#e9c6d7);font-family:Georgia,serif;color:#67384d;overflow-x:hidden}
+.card{width:min(100%,480px);text-align:center;background:#fffafcdd;border:1px solid #fff;border-radius:28px;padding:30px 22px;box-shadow:0 18px 55px #8b49652b}
+.kicker{font:600 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#b16b87}
+h1{font-size:clamp(30px,8vw,44px);margin:12px 0;color:#a64f73}
+.sub{font:15px Arial,sans-serif;line-height:1.6;color:#8a6474}
+.gift-wrap{margin:28px auto 18px;width:180px;height:165px;position:relative;cursor:pointer;display:block;border:0;background:none}
+.gift{position:absolute;left:15px;bottom:5px;width:150px;height:105px;background:linear-gradient(135deg,#d77d9d,#b84d78);border-radius:8px;box-shadow:0 12px 22px #8b49653b}
+.gift:before{content:"";position:absolute;left:63px;top:0;width:25px;height:100%;background:#f8dca9}
+.lid{position:absolute;left:7px;top:39px;width:166px;height:35px;background:linear-gradient(135deg,#e9a6bb,#c65e85);border-radius:7px;transform-origin:12px 30px;transition:transform .8s ease;z-index:2}
+.lid:before{content:"";position:absolute;left:70px;top:0;width:25px;height:100%;background:#f8dca9}
+.bow{position:absolute;top:12px;left:69px;width:42px;height:30px;z-index:3}
+.bow:before,.bow:after{content:"";position:absolute;width:23px;height:20px;border:7px solid #f4d59b;border-radius:50% 50% 10% 50%;transform:rotate(25deg)}
+.bow:after{left:20px;transform:scaleX(-1) rotate(25deg)}
+.gift-wrap.open .lid{transform:translate(-18px,-55px) rotate(-25deg)}
+.gift-wrap.open .bow{transform:translate(-18px,-55px) rotate(-25deg);transition:transform .8s}
+.tap{font:600 14px Arial,sans-serif;color:#a64f73}
+.hidden{display:none}
+.message{animation:fade .9s ease both;margin-top:20px}
+.message h2{font-size:30px;color:#a64f73;margin:8px 0}
+.cake{font-size:44px;margin:8px}
+.note{font:16px/1.8 Arial,sans-serif;color:#735463;background:#fff1f5;border-radius:18px;padding:18px;margin:18px 0}
+.small{font:12px Arial,sans-serif;color:#a17c8c}
+button.music{border:0;border-radius:30px;padding:11px 18px;background:#a64f73;color:white;font-weight:600;cursor:pointer;margin-top:10px}
+.hearts{font-size:22px;letter-spacing:8px;margin:12px}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="kicker">A little birthday surprise</div>
+  <h1>Hey, Veshno! ✨</h1>
+  <p class="sub" id="intro">Tumhare liye ek chhota sa surprise hai.<br>Gift box par tap karo 🎁</p>
+  <button class="gift-wrap" id="gift" aria-label="Open birthday gift">
+    <span class="bow"></span><span class="lid"></span><span class="gift"></span>
+  </button>
+  <div class="tap" id="tap">TAP TO OPEN</div>
+  <section class="message hidden" id="message">
+    <div class="cake">🎂🌷</div>
+    <h2>Happy Birthday Veshno!</h2>
+    <div class="hearts">✨ 💗 ✨</div>
+    <div class="note">
+      Tumhare aane wala har din khushiyon se bhara ho. Tumhare saare sapne poore hon aur zindagi mein hamesha tarakki karo. Hamesha khush raho aur muskurati raho. 😊<br><br>
+      Bas itna samajh lo ki tumhare chehre par muskaan laane ki chhoti si koshish hai. ❤️
+    </div>
+    <p class="sub">Have a Wonderful Birthday! 🎉</p>
+    <button class="music" id="music">♫ Soft instrumental on / off</button>
+    <a class="music" href="https://www.youtube.com/results?search_query=Tum+Se+Hi+Mohit+Chauhan+official+song" target="_blank" rel="noopener"
+       style="display:inline-block;text-decoration:none;margin-left:6px">▶ Play “Tum Se Hi” ❤️</a>
+    <p class="small">With warm wishes ✨</p>
+  </section>
+  <p class="small" style="margin-top:22px">A simple little wish, just for you.</p>
+</main>
+<script>
+let ctx=null, playing=false, timer=null, step=0;
+const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];
+function tone(freq,duration){
+  if(!ctx)return;
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type='sine'; osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.045,ctx.currentTime+.08);
+  gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+duration+.03);
+}
+function startMusic(){
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  if(playing)return;
+  playing=true;
+  timer=setInterval(()=>{tone(notes[step%notes.length],.65);step++;},520);
+}
+function stopMusic(){playing=false;if(timer)clearInterval(timer);timer=null}
+document.getElementById('gift').addEventListener('click',()=>{
+  document.getElementById('gift').classList.add('open');
+  document.getElementById('tap').classList.add('hidden');
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('message').classList.remove('hidden');
+  startMusic();
+});
+document.getElementById('music').addEventListener('click',()=>{
+  if(playing)stopMusic();else startMusic();
+});
+</script>
+</body>
+</html>
